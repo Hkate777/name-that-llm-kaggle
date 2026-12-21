@@ -1,7 +1,5 @@
 # Experiment Protocol — 目标、对照与统计纪律
 
-> 方法论来源：`GF-creator-code/gp-factor-mining`（等预算对照实验、三段切分）与
-> `GF-creator-code/twintrace-agentstats`（目标 ≠ 已测结果标注、paired bootstrap CI）。
 > 本文档是制度，不是一次性文档：每个新实验立项时过一遍。
 
 ## 1. 目标 ≠ 已测结果（Target ≠ Measured）
