@@ -8,6 +8,7 @@
 - 真正可信的指标是 OOF（out-of-fold）balanced accuracy，基于 2699 行训练集、5 折 GroupKFold。本仓库的 OOF 为 0.331 → 0.472。
 - 下方成绩表同时列出两者。请优先看 OOF 列；公榜列仅作赛事结果记录。
 - 这是一个 Kaggle 练习赛/小型赛事，leaderboard 顶部分数（0.844）同样基于 3 行，不应与常规大数据集比赛横向比较。
+- OOF 数值目前只有点估计；给两版方案算 paired bootstrap CI 与 MDE，见 `tools/bootstrap_ci.py`。新实验的对照与切分纪律见 `docs/experiment_protocol.md`。
 
 ---
 
