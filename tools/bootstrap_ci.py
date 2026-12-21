@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Bootstrap confidence intervals and MDE for classification metrics.
 
-Methodology ported from GF-creator-code/twintrace-agentstats (paired
-percentile bootstrap CIs, power / MDE via normal approximation). No new
-claimed numbers here: run it on YOUR out-of-fold predictions, the output
-only reports what your data actually supports.
+Paired percentile bootstrap CIs and power / MDE via normal
+approximation. No new claimed numbers here: run it on YOUR out-of-fold
+predictions, the output only reports what your data actually supports.
 
 Usage:
     # single model: 95% CI for balanced accuracy
