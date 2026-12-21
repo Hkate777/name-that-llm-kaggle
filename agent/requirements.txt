@@ -1,0 +1,4 @@
+kaggle>=1.6
+six
+pandas
+pyarrow
