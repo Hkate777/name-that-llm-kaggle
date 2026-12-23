@@ -70,4 +70,10 @@
     - CPU 不排队但 large 模型提特征要 2-3 小时
 
 12. **Kaggle 单 kernel 12 小时上限**
-    - 15 epoch × 5 折 ≈ 7.5h，仍在上限内
+    - 15 epoch × 5 折 ≈ 7.5h，仍在 kernel 上限内
+
+13. **代码提交有更严格的运行时限**
+    - V31（15 epoch，约 7.5h）提交后评分失败：`Your submission notebook exceeded the allowed runtime`，total_bytes=0，无分数
+    - V30（10 epoch，约 5h）可正常评分，公榜 0.443
+    - 评分时隐藏数据集可能更大/不同，需留足余量；不能只看本地 kernel 不超时
+    - 结论：离线 OOF 更高不等于可提交，必须验证提交评分成功
