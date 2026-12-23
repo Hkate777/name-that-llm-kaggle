@@ -5,9 +5,10 @@
 本比赛的 test 集只有 3 行。公榜分数由这 3 行决定，统计粒度极粗：单行预测变化即可让分数跳动约 0.3。因此：
 
 - 公榜 0.331 → 0.443 是观测值，不是可靠的能力提升证据。它在 3 个样本上不具备统计显著性。
-- 真正可信的指标是 OOF（out-of-fold）balanced accuracy，基于 2699 行训练集、5 折 GroupKFold。本仓库的 OOF 为 0.331 → 0.481。
+- 真正可信的指标是 OOF（out-of-fold）balanced accuracy，基于 2699 行训练集、5 折 GroupKFold。本仓库的 OOF 为 0.331 → 0.481（V31），但 V31 提交超时未评分，可提交的最高 OOF 是 V30 的 0.472。
 - 下方成绩表同时列出两者。请优先看 OOF 列；公榜列仅作赛事结果记录。
 - 这是一个 Kaggle 练习赛/小型赛事，leaderboard 顶部分数（0.844）同样基于 3 行，不应与常规大数据集比赛横向比较。
+- 代码提交有运行时限：V31（15 epoch，约 7.5h）超出限额被拒评，V30（10 epoch，约 5h）是最后一个成功评分的版本。
 
 ---
 
@@ -30,20 +31,20 @@ OOF = 2699 行 5 折交叉验证（可信）；公榜 = 3 行测试集（仅供�
 | V27 | base + large C=0.01 vote5 | 0.459 | 0.426 |
 | V29 | 微调(3ep, top4层) + 冻结特征 50:50 | 0.465 | 0.429 |
 | V30 | 微调(10ep) + 冻结特征 50:50 | 0.472 | 0.443 |
-| **V31** | **微调(15ep) + 冻结特征 50:50** | **0.481** | 待评分 |
+| V31 | 微调(15ep) + 冻结特征 50:50 | 0.481 | 超时未评分 |
 
-OOF 与公榜在小样本下走势一致，但不要据此推断 0.443 比 0.331 "好 34%"。OOF 从 0.331 到 0.481 是 2699 行上的稳定提升，这才是可复现的结论。
+OOF 与公榜在小样本下走势一致，但不要据此推断 0.443 比 0.331 "好 34%"。OOF 从 0.331 到 0.472（V30，可提交）是 2699 行上的稳定提升，这才是可复现的结论。V31 的 OOF 0.481 更高，但提交超时无法参赛计分。
 
-## 最终方案（V31）
+## 最终可提交方案（V30）
 
 1. 端到端微调：tailen/detect-ai-text-deberta-v3-large（AI 文本检测微调，24层/1024hidden/434M）
    - 冻结 embedding + 前 20 层，解冻顶部 4 层 + 分类头
-   - 5 折 GroupKFold，每折 15 epoch，fp32，early-stop by val balanced accuracy
+   - 5 折 GroupKFold，每折 10 epoch，fp32，early-stop by val balanced accuracy
    - 学习率：head 2e-4 / encoder 1e-5，warmup 10%，grad clip 1.0
 2. 冻结特征：base + large 全 13/25 层 mean-pooling，C=0.01 逻辑回归
 3. 集成：微调概率与冻结概率 50:50 加权
 
-代码：solutions/v31_finetune15ep.py（V30 的 10 epoch 版本见 solutions/v30_final.py）
+代码：solutions/v30_final.py（15 epoch 实验版见 solutions/v31_finetune15ep.py，因超时不可提交）
 
 ## 关键结论
 
