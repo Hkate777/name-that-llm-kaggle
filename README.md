@@ -4,11 +4,11 @@
 
 本比赛的 test 集只有 3 行。公榜分数由这 3 行决定，统计粒度极粗：单行预测变化即可让分数跳动约 0.3。因此：
 
-- 公榜 0.331 → 0.443 是观测值，不是可靠的能力提升证据。它在 3 个样本上不具备统计显著性。
-- 真正可信的指标是 OOF（out-of-fold）balanced accuracy，基于 2699 行训练集、5 折 GroupKFold。本仓库的 OOF 为 0.331 → 0.481（V31），但 V31 提交超时未评分，可提交的最高 OOF 是 V30 的 0.472。
+- 公榜 0.331 → 0.455 是观测值，不是可靠的能力提升证据。它在 3 个样本上不具备统计显著性。
+- 真正可信的指标是 OOF（out-of-fold）balanced accuracy，基于 2699 行训练集、5 折 GroupKFold。本仓库的 OOF 为 0.331 → 0.481（V31），但 V31 提交超时未评分；已成功评分的最高 OOF 是 V33 的 0.477。
 - 下方成绩表同时列出两者。请优先看 OOF 列；公榜列仅作赛事结果记录。
 - 这是一个 Kaggle 练习赛/小型赛事，leaderboard 顶部分数（0.844）同样基于 3 行，不应与常规大数据集比赛横向比较。
-- 代码提交有运行时限：V31（15 epoch，约 7.5h）超出限额被拒评，V30（10 epoch，约 5h）是最后一个成功评分的版本。
+- 代码提交有运行时限：V31（15 epoch，约 7.5h）超出限额被拒评；V33（12 epoch，batch 12）成功通过时限并获公榜 0.455。
 
 ---
 
@@ -33,20 +33,20 @@ OOF = 2699 行 5 折交叉验证（可信）；公榜 = 3 行测试集（仅供�
 | V30 | 微调(10ep) + 冻结特征 50:50 | 0.472 | 0.443 |
 | V31 | 微调(15ep, batch8) + 冻结特征 50:50 | 0.481 | 超时未评分 |
 | V32 | 微调(15ep, batch16) | - | CUDA OOM |
-| V33 | 微调(12ep, batch12) + 冻结特征 50:50 | 0.477 | 待评分 |
+| V33 | 微调(12ep, batch12) + 冻结特征 50:50 | 0.477 | 0.455 |
 
-OOF 与公榜在小样本下走势一致，但不要据此推断 0.443 比 0.331 "好 34%"。OOF 从 0.331 到 0.472（V30，已确认可提交）是 2699 行上的稳定提升。V31 OOF 0.481 更高但提交超时；V33 OOF 0.477 用更大 batch 压缩运行时间，评分中。
+OOF 与公榜在小样本下走势一致，但不要据此推断 0.455 比 0.331 "好 37%"。OOF 从 0.331 到 0.477（V33，已确认可提交）是 2699 行上的稳定提升。V31 OOF 0.481 更高但提交超时；V33 用 batch 12 压缩运行时间，是 OOF 与运行限额之间的最佳折中，同时刷新公榜最高分。
 
-## 最终可提交方案（V30）
+## 最终可提交方案（V33）
 
 1. 端到端微调：tailen/detect-ai-text-deberta-v3-large（AI 文本检测微调，24层/1024hidden/434M）
    - 冻结 embedding + 前 20 层，解冻顶部 4 层 + 分类头
-   - 5 折 GroupKFold，每折 10 epoch，fp32，early-stop by val balanced accuracy
+   - 5 折 GroupKFold，每折 12 epoch，batch 12，fp32，early-stop by val balanced accuracy
    - 学习率：head 2e-4 / encoder 1e-5，warmup 10%，grad clip 1.0
 2. 冻结特征：base + large 全 13/25 层 mean-pooling，C=0.01 逻辑回归
 3. 集成：微调概率与冻结概率 50:50 加权
 
-代码：solutions/v30_final.py（15 epoch 实验版见 solutions/v31_finetune15ep.py，因超时不可提交）
+代码：solutions/v33_finetune12ep_batch12.py（10 epoch 版见 solutions/v30_final.py；15 epoch 版见 solutions/v31_finetune15ep.py，因超时不可提交）
 
 ## 关键结论
 
